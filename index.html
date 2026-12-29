@@ -213,9 +213,10 @@ h1 {
     white-space: nowrap;
 }
 
+/* FIX: Căn nhãn bên trái đúng theo vạch ngày */
 .milestone-label.left {
-    left: auto;
-    right: 7px;
+    left: 0;
+    right: auto;
     transform: translateX(-100%);
 }
 
@@ -232,7 +233,6 @@ h1 {
     h1 { font-size: 20px; }
 }
 
-/* PRINT PDF A3 LANDSCAPE */
 @page {
     size: A3 landscape;
     margin: 8mm;
@@ -320,9 +320,7 @@ h1 {
 
 <script>
 
-// ======================================
 // 1. THỜI GIAN DỰ ÁN
-// ======================================
 
 const startDate = new Date(Date.UTC(2026, 11, 29));
 const endDate = new Date(Date.UTC(2027, 1, 18));
@@ -330,9 +328,7 @@ const endDate = new Date(Date.UTC(2027, 1, 18));
 const DAY = 86400000;
 const totalDays = Math.round((endDate - startDate) / DAY) + 1;
 
-// ======================================
 // 2. DANH SÁCH CÔNG VIỆC
-// ======================================
 
 const tasks = [
 
@@ -422,9 +418,7 @@ const tasks = [
 
 ];
 
-// ======================================
 // 3. HÀM XỬ LÝ NGÀY
-// ======================================
 
 function parseDate(value) {
     const [y, m, d] = value.split("-").map(Number);
@@ -448,9 +442,7 @@ function formatFullDate(value) {
     return formatDate(value) + "/" + d.getUTCFullYear();
 }
 
-// ======================================
 // 4. TẠO TRỤC THỜI GIAN
-// ======================================
 
 const dateTrack = document.getElementById("dateTrack");
 
@@ -477,9 +469,7 @@ for (let i = 0; i < totalDays; i++) {
     dateTrack.appendChild(cell);
 }
 
-// ======================================
 // 5. TẠO CÁC DÒNG CÔNG VIỆC
-// ======================================
 
 const taskList = document.getElementById("taskList");
 
@@ -506,7 +496,6 @@ tasks.forEach(task => {
     if (task.start && task.end) {
 
         const offset = dayOffset(task.start);
-
         const duration = dayOffset(task.end) - offset + 1;
 
         const bar = document.createElement("div");
@@ -546,8 +535,10 @@ tasks.forEach(task => {
             const marker = document.createElement("div");
             marker.className = "milestone";
 
+            // Tâm vạch trùng với tâm cột ngày
+
             marker.style.left =
-                `calc(${offset} * var(--day-width) + 21px)`;
+                `calc(${offset} * var(--day-width) + 21.5px)`;
 
             const label = document.createElement("div");
             label.className = "milestone-label";
@@ -558,8 +549,9 @@ tasks.forEach(task => {
             label.title =
                 `${formatFullDate(milestone.date)} – ${milestone.text}`;
 
-            // Tránh nhãn tràn ở cuối biểu đồ
-            if (offset > totalDays - 7) {
+            // Các mốc cuối biểu đồ: nhãn nằm bên trái vạch
+
+            if (offset >= totalDays - 7) {
                 label.classList.add("left");
             }
 
