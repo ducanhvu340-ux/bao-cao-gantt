@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Gantt Chart</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fa;
+    margin: 0;
+    padding: 30px 20px;
+    color: #263445;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+}
+
+h1 {
+    text-align: center;
+    color: #1e3a5f;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #718096;
+    margin-bottom: 30px;
+}
+
+.summary {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.summary-card {
+    flex: 1;
+    min-width: 150px;
+    background: #eef4ff;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.summary-card span {
+    display: block;
+    color: #718096;
+    font-size: 13px;
+}
+
+.summary-card strong {
+    font-size: 22px;
+    color: #2457a7;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 14px;
+}
+
+th {
+    background: #1e3a5f;
+    color: white;
+}
+
+td:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.gantt-section {
+    margin-top: 35px;
+}
+
+.gantt-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+#gantt {
+    min-width: 900px;
+}
+
+.gantt-row {
+    display: grid;
+    grid-template-columns: 210px repeat(var(--days), minmax(22px, 1fr));
+    min-height: 43px;
+    position: relative;
+}
+
+.gantt-row + .gantt-row {
+    border-top: 1px solid #edf0f5;
+}
+
+.task-name {
+    padding: 12px 10px;
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    border-right: 1px solid #dce3ed;
+}
+
+.day {
+    text-align: center;
+    font-size: 10px;
+    padding-top: 10px;
+    border-right: 1px solid #edf0f5;
+    color: #64748b;
+}
+
+.bar {
+    height: 19px;
+    margin-top: 11px;
+    border-radius: 4px;
+    background: #3976d3;
+    z-index: 2;
+    position: relative;
+}
+
+.bar:hover {
+    background: #174b9c;
+}
+
+.legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    background: #3976d3;
+    border-radius: 3px;
+}
+
+.note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #718096;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+    .container {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>PROJECT GANTT CHART</h1>
+<p class="subtitle">
+Kế hoạch thực hiện báo cáo thực tập | 2026–2027
+</p>
+
+<div class="summary">
+    <div class="summary-card">
+        <span>Tổng công việc</span>
+        <strong id="totalTasks">10</strong>
+    </div>
+    <div class="summary-card">
+        <span>Ngày bắt đầu</span>
+        <strong style="font-size:16px">29/12/2026</strong>
+    </div>
+    <div class="summary-card">
+        <span>Ngày hoàn thành</span>
+        <strong style="font-size:16px">18/02/2027</strong>
+    </div>
+</div>
+
+<h3>1. Danh sách công việc</h3>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr>
+    <th>A. Công việc</th>
+    <th>B. Ngày bắt đầu</th>
+    <th>C. Ngày kết thúc</th>
+    <th>D. Số ngày</th>
+</tr>
+</thead>
+<tbody id="taskTable"></tbody>
+</table>
+</div>
+
+<div class="gantt-section">
+<h3>2. Sơ đồ Gantt</h3>
+
+<div class="gantt-wrapper">
+<div id="gantt"></div>
+</div>
+
+<div class="legend">
+    <div class="legend-color"></div>
+    <span>Thời gian thực hiện công việc</span>
+</div>
+</div>
+
+<p class="note">
+* Số ngày được tính bao gồm cả ngày bắt đầu và ngày kết thúc.
+</p>
+
+</div>
+
+<script>
+const tasks = [
+    ["Viết Đề cương", "2026-12-29", "2027-01-03"],
+    ["Viết Chương 1", "2027-01-04", "2027-01-10"],
+    ["Chỉnh sửa Chương 1", "2027-01-13", "2027-01-15"],
+    ["Viết Chương 2", "2027-01-12", "2027-01-20"],
+    ["Chỉnh sửa Chương 2", "2027-01-23", "2027-01-27"],
+    ["Viết C3 & bản đầy đủ", "2027-01-22", "2027-01-28"],
+    ["Chỉnh sửa C3 & bản đầy đủ", "2027-01-30", "2027-02-02"],
+    ["Định dạng, rà soát", "2027-02-11", "2027-02-12"],
+    ["In, đóng cuốn, ký nhật ký", "2027-02-15", "2027-02-17"],
+    ["Nộp Khoa", "2027-02-18", "2027-02-18"]
+];
+
+function parseDate(date) {
+    const [y, m, d] = date.split("-").map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function formatDate(date) {
+    return date.toLocaleDateString("vi-VN");
+}
+
+const startDate = parseDate("2026-12-29");
+const endDate = parseDate("2027-02-18");
+
+const totalDays =
+    Math.round((endDate - startDate) / 86400000) + 1;
+
+// Render table
+const table = document.getElementById("taskTable");
+
+tasks.forEach(task => {
+    const start = parseDate(task[1]);
+    const end = parseDate(task[2]);
+    const duration =
+        Math.round((end - start) / 86400000) + 1;
+
+    table.innerHTML += `
+        <tr>
+            <td>${task[0]}</td>
+            <td>${formatDate(start)}</td>
+            <td>${formatDate(end)}</td>
+            <td>${duration}</td>
+        </tr>
+    `;
+});
+
+document.getElementById("totalTasks").textContent =
+    tasks.length;
+
+// Render Gantt
+const gantt = document.getElementById("gantt");
+gantt.style.setProperty("--days", totalDays);
+
+// Timeline header
+let header = `<div class="gantt-row">
+    <div class="task-name">Công việc / Ngày</div>`;
+
+for (let i = 0; i < totalDays; i++) {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + i);
+
+    header += `<div class="day">${date.getDate()}</div>`;
+}
+
+header += `</div>`;
+gantt.innerHTML = header;
+
+// Task bars
+tasks.forEach(task => {
+    const start = parseDate(task[1]);
+    const end = parseDate(task[2]);
+
+    const offset =
+        Math.round((start - startDate) / 86400000);
+
+    const duration =
+        Math.round((end - start) / 86400000) + 1;
+
+    const row = document.createElement("div");
+    row.className = "gantt-row";
+
+    const name = document.createElement("div");
+    name.className = "task-name";
+    name.textContent = task[0];
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.gridColumn =
+        `${offset + 2} / span ${duration}`;
+
+    bar.title =
+        `${task[0]}: ${formatDate(start)} - ${formatDate(end)}`;
+
+    row.appendChild(name);
+    row.appendChild(bar);
+
+    gantt.appendChild(row);
+});
+</script>
+
+</body>
+</html>
