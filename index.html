@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tiến độ Báo cáo Kiến tập - Gantt Chart</title>
+<title>Kế hoạch báo cáo kiến tập - Gantt Chart</title>
 
 <style>
 * {
@@ -12,25 +12,25 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
     margin: 0;
     padding: 24px;
-    background: #f4f6f9;
-    color: #263445;
+    font-family: Arial, sans-serif;
+    color: #253247;
+    background: #f4f6fa;
 }
 
 .container {
-    max-width: 100%;
+    max-width: 1600px;
     margin: auto;
 }
 
 h1 {
-    font-size: 25px;
     margin-bottom: 8px;
+    font-size: 25px;
 }
 
 .subtitle {
-    color: #68778a;
+    color: #64748b;
     margin-bottom: 22px;
     font-size: 14px;
 }
@@ -49,175 +49,220 @@ h1 {
     gap: 8px;
 }
 
-.legend-color {
-    width: 24px;
-    height: 12px;
+.dot {
+    width: 15px;
+    height: 15px;
     border-radius: 4px;
 }
 
-.blue { background: #3979d4; }
-.orange { background: #f39a36; }
+.blue { background: #3478d4; }
+.orange { background: #f59e0b; }
 .green { background: #239b76; }
 
 .chart-wrapper {
     overflow-x: auto;
     background: white;
-    border: 1px solid #dce2e9;
+    border: 1px solid #dce2ea;
     border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
 }
 
 .chart {
-    min-width: 2450px;
+    --label-width: 280px;
+    --day-width: 43px;
+    min-width: calc(280px + 52 * 43px);
 }
 
-.month-row,
-.date-row,
+.header,
 .task-row {
     display: grid;
-    grid-template-columns: 280px repeat(52, 42px);
+    grid-template-columns: var(--label-width) 1fr;
 }
 
-.month-row {
-    height: 36px;
-    background: #edf2f8;
-    border-bottom: 1px solid #dce2e9;
-}
-
-.month-name {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 13px;
-    font-weight: bold;
-    border-right: 1px solid #dce2e9;
-}
-
-.month-label {
+.header {
+    background: #f8fafc;
+    border-bottom: 1px solid #dce2ea;
     position: sticky;
-    left: 0;
+    top: 0;
     z-index: 5;
-    background: #e8eef6;
-    padding-left: 16px;
-    justify-content: flex-start;
 }
 
-.date-row {
-    height: 42px;
-    border-bottom: 1px solid #dce2e9;
-}
-
-.date-title {
-    position: sticky;
-    left: 0;
-    z-index: 4;
-    background: #f7f9fc;
+.header-label {
+    padding: 16px;
+    font-weight: bold;
+    border-right: 1px solid #dce2ea;
     display: flex;
     align-items: center;
-    padding-left: 16px;
-    font-weight: bold;
-    border-right: 1px solid #dce2e9;
+    position: sticky;
+    left: 0;
+    background: #f8fafc;
+    z-index: 6;
+}
+
+.date-track {
+    display: grid;
+    grid-template-columns: repeat(52, var(--day-width));
 }
 
 .date-cell {
+    height: 58px;
+    border-right: 1px solid #e5e7eb;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
-    font-size: 12px;
-    color: #536174;
-    border-right: 1px solid #edf0f4;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #475569;
+    white-space: nowrap;
 }
 
 .date-cell.month-start {
+    background: #eaf1fb;
+    color: #1d4ed8;
     font-weight: bold;
-    color: #245da8;
-    background: #f0f5fc;
+}
+
+.date-cell small {
+    font-size: 9px;
 }
 
 .task-row {
-    min-height: 65px;
-    border-bottom: 1px solid #e8ebef;
+    min-height: 82px;
+    border-bottom: 1px solid #e9edf2;
 }
 
 .task-name {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    background: #f8fafc;
-    border-right: 1px solid #dce2e9;
-    display: flex;
-    align-items: center;
     padding: 12px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    background: #fafbfc;
+    border-right: 1px solid #dce2ea;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
+    position: sticky;
+    left: 0;
+    z-index: 3;
 }
 
-.timeline {
-    grid-column: 2 / -1;
+.task-name small {
+    font-size: 11px;
+    font-weight: normal;
+    color: #64748b;
+}
+
+.track {
     position: relative;
-    min-height: 65px;
+    min-height: 82px;
     background-image: repeating-linear-gradient(
         to right,
         transparent 0,
-        transparent 41px,
-        #edf0f4 41px,
-        #edf0f4 42px
+        transparent calc(var(--day-width) - 1px),
+        #edf0f4 calc(var(--day-width) - 1px),
+        #edf0f4 var(--day-width)
     );
 }
 
 .bar {
     position: absolute;
-    top: 17px;
-    height: 31px;
+    top: 48px;
+    height: 27px;
     border-radius: 6px;
+    background: #3478d4;
+    color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: bold;
     white-space: nowrap;
     padding: 0 6px;
     overflow: hidden;
-    cursor: pointer;
-    transition: filter .2s;
+    box-shadow: 0 2px 4px rgba(52,120,212,.2);
+    z-index: 1;
 }
 
 .bar:hover {
-    filter: brightness(.9);
+    background: #1e5eaf;
+    z-index: 4;
 }
 
-.bar.work {
-    background: #3979d4;
+.milestone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 2px dashed #f59e0b;
+    z-index: 2;
 }
 
-.bar.submit {
-    background: #f39a36;
+.milestone-label {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    background: #fff1d6;
+    color: #a85c00;
+    border: 1px solid #f5b94c;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
-.bar.admin {
-    background: #239b76;
-}
-
-.bar.milestone {
-    min-width: 42px;
-    padding: 0;
+.milestone-label.left {
+    left: auto;
+    right: 7px;
+    transform: translateX(-100%);
 }
 
 .footer {
-    padding: 20px 4px;
+    margin-top: 20px;
+    padding: 12px 0;
     color: #64748b;
     font-size: 12px;
+    line-height: 1.7;
 }
 
 @media(max-width: 600px) {
+    body { padding: 12px; }
+    h1 { font-size: 20px; }
+}
+
+/* PRINT PDF A3 LANDSCAPE */
+@page {
+    size: A3 landscape;
+    margin: 8mm;
+}
+
+@media print {
     body {
-        padding: 12px;
+        padding: 0;
+        background: white;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
-    h1 {
-        font-size: 20px;
+    .container { max-width: none; }
+
+    .chart-wrapper {
+        overflow: visible;
+        border: none;
+        box-shadow: none;
+    }
+
+    .chart {
+        transform: scale(.65);
+        transform-origin: top left;
+        width: 2516px;
+    }
+
+    .task-row,
+    .header {
+        break-inside: avoid;
     }
 }
 </style>
@@ -227,267 +272,310 @@ h1 {
 
 <div class="container">
 
-<h1>📊 KẾ HOẠCH TIẾN ĐỘ BÁO CÁO KIẾN TẬP</h1>
+<h1>📊 KẾ HOẠCH THỰC HIỆN BÁO CÁO KIẾN TẬP</h1>
 
 <div class="subtitle">
-    Thời gian thực hiện: 29/12/2026 – 18/02/2027
+    Project Gantt Chart | 29/12/2026 – 18/02/2027
 </div>
 
 <div class="legend">
     <div class="legend-item">
-        <span class="legend-color blue"></span>
-        Thực hiện công việc
+        <span class="dot blue"></span>
+        Thời gian thực hiện công việc
     </div>
 
     <div class="legend-item">
-        <span class="legend-color orange"></span>
-        Nộp bài / Gửi thầy nhận xét
+        <span class="dot orange"></span>
+        Gửi thầy nhận xét / Mốc quan trọng
     </div>
 
     <div class="legend-item">
-        <span class="legend-color green"></span>
+        <span class="dot green"></span>
         Công việc hoàn tất
     </div>
 </div>
 
 <div class="chart-wrapper">
-    <div class="chart" id="chart"></div>
+    <div class="chart" id="chart">
+
+        <div class="header">
+            <div class="header-label">CÔNG VIỆC / NGÀY</div>
+            <div class="date-track" id="dateTrack"></div>
+        </div>
+
+        <div id="taskList"></div>
+
+    </div>
 </div>
 
 <div class="footer">
-    Ghi chú: Các mốc màu cam là ngày gửi/nộp tài liệu cho giảng viên hướng dẫn.
-    Di chuột vào thanh tiến độ để xem ngày bắt đầu và kết thúc.
+    <b>Ghi chú:</b> Thanh màu xanh thể hiện thời gian thực hiện công việc
+    và tổng số ngày. Mốc màu cam thể hiện ngày gửi thầy nhận xét
+    hoặc các mốc quan trọng của báo cáo.
+    <br>
+    Số ngày được tính bao gồm cả ngày bắt đầu và ngày kết thúc.
 </div>
 
 </div>
 
 <script>
-const startDate = new Date(2026, 11, 29);
-const endDate = new Date(2027, 1, 18);
 
-const DAY = 42;
+// ======================================
+// 1. THỜI GIAN DỰ ÁN
+// ======================================
+
+const startDate = new Date(Date.UTC(2026, 11, 29));
+const endDate = new Date(Date.UTC(2027, 1, 18));
+
+const DAY = 86400000;
+const totalDays = Math.round((endDate - startDate) / DAY) + 1;
+
+// ======================================
+// 2. DANH SÁCH CÔNG VIỆC
+// ======================================
 
 const tasks = [
+
     {
         name: "Viết Đề cương",
         start: "2026-12-29",
         end: "2027-01-03",
-        type: "work"
+        milestones: [
+            {
+                date: "2027-01-03",
+                text: "Gửi đề cương"
+            }
+        ]
     },
-    {
-        name: "📩 Gửi Đề cương cho thầy",
-        start: "2027-01-03",
-        end: "2027-01-03",
-        type: "submit"
-    },
+
     {
         name: "Viết Chương 1",
         start: "2027-01-04",
         end: "2027-01-10",
-        type: "work"
+        milestones: [
+            {
+                date: "2027-01-10",
+                text: "Gửi Chương 1"
+            }
+        ]
     },
-    {
-        name: "📩 Nộp Chương 1 cho thầy",
-        start: "2027-01-10",
-        end: "2027-01-10",
-        type: "submit"
-    },
+
     {
         name: "Chỉnh sửa Chương 1",
         start: "2027-01-12",
-        end: "2027-01-15",
-        type: "work"
+        end: "2027-01-15"
     },
+
     {
         name: "Viết Chương 2",
         start: "2027-01-12",
         end: "2027-01-20",
-        type: "work"
+        milestones: [
+            {
+                date: "2027-01-20",
+                text: "Gửi Chương 2 + Chương 1 đã sửa"
+            }
+        ]
     },
-    {
-        name: "📩 Nộp Chương 2 + Chương 1 đã chỉnh sửa",
-        start: "2027-01-20",
-        end: "2027-01-20",
-        type: "submit"
-    },
+
     {
         name: "Chỉnh sửa Chương 2",
         start: "2027-01-22",
-        end: "2027-01-27",
-        type: "work"
+        end: "2027-01-27"
     },
+
     {
-        name: "Viết Chương 3 & bản báo cáo đầy đủ",
-        start: "2027-01-22",
-        end: "2027-01-28",
-        type: "work"
-    },
-    {
-        name: "📩 Nộp Chương 3 + bản báo cáo đầy đủ",
+        name: "Chỉnh sửa Chương 3 và hoàn thiện báo cáo",
         start: "2027-01-28",
-        end: "2027-01-28",
-        type: "submit"
-    },
-    {
-        name: "Chỉnh sửa Chương 3 & bản đầy đủ",
-        start: "2027-01-30",
-        end: "2027-02-02",
-        type: "work"
-    },
-    {
-        name: "Định dạng, rà soát",
-        start: "2027-02-11",
         end: "2027-02-12",
-        type: "work"
+        milestones: [
+            {
+                date: "2027-01-28",
+                text: "Gửi Chương 3 + Chương 2 đã sửa"
+            },
+            {
+                date: "2027-02-12",
+                text: "Gửi Chương 3 đã sửa + Toàn bộ bài báo cáo"
+            }
+        ]
     },
+
     {
         name: "Xin thầy ký nhật ký kiến tập",
-        start: "2027-02-15",
-        end: "2027-02-15",
-        type: "admin"
+        milestones: [
+            {
+                date: "2027-02-15",
+                text: "Xin thầy ký nhật ký"
+            }
+        ]
     },
+
     {
-        name: "In, đóng cuốn",
-        start: "2027-02-16",
-        end: "2027-02-17",
-        type: "work"
-    },
-    {
-        name: "Nộp Khoa",
-        start: "2027-02-18",
-        end: "2027-02-18",
-        type: "admin"
+        name: "Nộp báo cáo cho Khoa",
+        milestones: [
+            {
+                date: "2027-02-18",
+                text: "Nộp Khoa"
+            }
+        ]
     }
+
 ];
+
+// ======================================
+// 3. HÀM XỬ LÝ NGÀY
+// ======================================
 
 function parseDate(value) {
     const [y, m, d] = value.split("-").map(Number);
-    return new Date(y, m - 1, d);
+    return new Date(Date.UTC(y, m - 1, d));
 }
 
-function formatDate(date) {
-    return `${date.getDate()}/${date.getMonth()+1}`;
+function dayOffset(value) {
+    return Math.round((parseDate(value) - startDate) / DAY);
 }
 
-function dateDiff(a, b) {
-    return Math.round((b - a) / 86400000);
+function formatDate(value) {
+    const d = parseDate(value);
+
+    return String(d.getUTCDate()).padStart(2, "0") +
+        "/" +
+        String(d.getUTCMonth() + 1).padStart(2, "0");
 }
 
-const totalDays = dateDiff(startDate, endDate) + 1;
-const chart = document.getElementById("chart");
-
-// Month header
-const monthRow = document.createElement("div");
-monthRow.className = "month-row";
-
-const monthTitle = document.createElement("div");
-monthTitle.className = "month-name month-label";
-monthTitle.style.gridColumn = "1";
-monthTitle.textContent = "THÁNG";
-monthRow.appendChild(monthTitle);
-
-let current = new Date(startDate);
-let index = 0;
-
-while (index < totalDays) {
-    const month = current.getMonth();
-    const year = current.getFullYear();
-    let count = 0;
-
-    while (index + count < totalDays) {
-        const d = new Date(current);
-        d.setDate(d.getDate() + count);
-
-        if (d.getMonth() !== month || d.getFullYear() !== year) {
-            break;
-        }
-        count++;
-    }
-
-    const cell = document.createElement("div");
-    cell.className = "month-name";
-    cell.style.gridColumn = `${index + 2} / span ${count}`;
-    cell.textContent =
-        `THÁNG ${month + 1}/${year}`;
-
-    monthRow.appendChild(cell);
-
-    current.setDate(current.getDate() + count);
-    index += count;
+function formatFullDate(value) {
+    const d = parseDate(value);
+    return formatDate(value) + "/" + d.getUTCFullYear();
 }
 
-chart.appendChild(monthRow);
+// ======================================
+// 4. TẠO TRỤC THỜI GIAN
+// ======================================
 
-// Date header
-const dateRow = document.createElement("div");
-dateRow.className = "date-row";
-
-const dateTitle = document.createElement("div");
-dateTitle.className = "date-title";
-dateTitle.textContent = "CÔNG VIỆC / NGÀY";
-dateRow.appendChild(dateTitle);
+const dateTrack = document.getElementById("dateTrack");
 
 for (let i = 0; i < totalDays; i++) {
-    const date = new Date(startDate);
-    date.setDate(date.getDate() + i);
+
+    const date = new Date(startDate.getTime() + i * DAY);
 
     const cell = document.createElement("div");
+
     cell.className = "date-cell";
 
-    if (date.getDate() === 1) {
+    if (date.getUTCDate() === 1) {
         cell.classList.add("month-start");
     }
 
-    cell.textContent = date.getDate();
-    cell.title = formatDate(date);
+    const day = String(date.getUTCDate()).padStart(2, "0");
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
 
-    dateRow.appendChild(cell);
+    cell.innerHTML = `
+        <span>${day}/${month}</span>
+        <small>${date.getUTCDate() === 1 ? "Tháng mới" : ""}</small>
+    `;
+
+    dateTrack.appendChild(cell);
 }
 
-chart.appendChild(dateRow);
+// ======================================
+// 5. TẠO CÁC DÒNG CÔNG VIỆC
+// ======================================
 
-// Task rows
+const taskList = document.getElementById("taskList");
+
 tasks.forEach(task => {
+
     const row = document.createElement("div");
     row.className = "task-row";
 
+    // TÊN CÔNG VIỆC
+
     const name = document.createElement("div");
     name.className = "task-name";
-    name.textContent = task.name;
 
-    const timeline = document.createElement("div");
-    timeline.className = "timeline";
+    const title = document.createElement("span");
+    title.textContent = task.name;
 
-    const start = parseDate(task.start);
-    const end = parseDate(task.end);
+    name.appendChild(title);
 
-    const offset = dateDiff(startDate, start);
-    const duration = dateDiff(start, end) + 1;
+    // THANH THỜI GIAN
 
-    const bar = document.createElement("div");
-    bar.className = `bar ${task.type}`;
+    const track = document.createElement("div");
+    track.className = "track";
 
-    bar.style.left = `${offset * DAY}px`;
-    bar.style.width = `${duration * DAY}px`;
+    if (task.start && task.end) {
 
-    if (duration === 1) {
-        bar.classList.add("milestone");
-        bar.textContent = start.getDate();
-    } else {
+        const offset = dayOffset(task.start);
+
+        const duration = dayOffset(task.end) - offset + 1;
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+
+        bar.style.left =
+            `calc(${offset} * var(--day-width) + 3px)`;
+
+        bar.style.width =
+            `calc(${duration} * var(--day-width) - 6px)`;
+
         bar.textContent =
-            `${formatDate(start)} – ${formatDate(end)}`;
+            `${formatDate(task.start)} – ${formatDate(task.end)} | ${duration} ngày`;
+
+        bar.title =
+            `${task.name}\n` +
+            `Bắt đầu: ${formatFullDate(task.start)}\n` +
+            `Kết thúc: ${formatFullDate(task.end)}\n` +
+            `Thời lượng: ${duration} ngày`;
+
+        track.appendChild(bar);
+
+        const detail = document.createElement("small");
+        detail.textContent = `${duration} ngày`;
+
+        name.appendChild(detail);
     }
 
-    bar.title =
-        `${task.name}: ${formatDate(start)} – ${formatDate(end)} (${duration} ngày)`;
+    // MỐC GỬI THẦY MÀU CAM
 
-    timeline.appendChild(bar);
+    if (task.milestones) {
+
+        task.milestones.forEach(milestone => {
+
+            const offset = dayOffset(milestone.date);
+
+            const marker = document.createElement("div");
+            marker.className = "milestone";
+
+            marker.style.left =
+                `calc(${offset} * var(--day-width) + 21px)`;
+
+            const label = document.createElement("div");
+            label.className = "milestone-label";
+
+            label.textContent =
+                `${formatDate(milestone.date)} – ${milestone.text}`;
+
+            label.title =
+                `${formatFullDate(milestone.date)} – ${milestone.text}`;
+
+            // Tránh nhãn tràn ở cuối biểu đồ
+            if (offset > totalDays - 7) {
+                label.classList.add("left");
+            }
+
+            marker.appendChild(label);
+            track.appendChild(marker);
+
+        });
+    }
 
     row.appendChild(name);
-    row.appendChild(timeline);
+    row.appendChild(track);
 
-    chart.appendChild(row);
+    taskList.appendChild(row);
+
 });
+
 </script>
 
 </body>
