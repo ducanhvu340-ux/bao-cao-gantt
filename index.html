@@ -55,9 +55,13 @@ h1 {
     border-radius: 4px;
 }
 
-.blue { background: #3478d4; }
-.orange { background: #f59e0b; }
-.green { background: #239b76; }
+.blue {
+    background: #3478d4;
+}
+
+.orange {
+    background: #f59e0b;
+}
 
 .chart-wrapper {
     overflow-x: auto;
@@ -68,9 +72,9 @@ h1 {
 }
 
 .chart {
-    --label-width: 280px;
+    --label-width: 310px;
     --day-width: 43px;
-    min-width: calc(280px + 52 * 43px);
+    min-width: calc(310px + 52 * 43px);
 }
 
 .header,
@@ -128,7 +132,7 @@ h1 {
 }
 
 .task-row {
-    min-height: 82px;
+    min-height: 76px;
     border-bottom: 1px solid #e9edf2;
 }
 
@@ -156,7 +160,8 @@ h1 {
 
 .track {
     position: relative;
-    min-height: 82px;
+    min-height: 76px;
+
     background-image: repeating-linear-gradient(
         to right,
         transparent 0,
@@ -166,29 +171,34 @@ h1 {
     );
 }
 
+/* THANH CÔNG VIỆC MÀU XANH */
+
 .bar {
     position: absolute;
-    top: 48px;
-    height: 27px;
+    top: 24px;
+    height: 29px;
     border-radius: 6px;
     background: #3478d4;
     color: white;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+
+    font-size: 11px;
     font-weight: bold;
     white-space: nowrap;
     padding: 0 6px;
-    overflow: hidden;
+
     box-shadow: 0 2px 4px rgba(52,120,212,.2);
     z-index: 1;
 }
 
 .bar:hover {
     background: #1e5eaf;
-    z-index: 4;
 }
+
+/* MỐC QUAN TRỌNG MÀU CAM */
 
 .milestone {
     position: absolute;
@@ -201,22 +211,24 @@ h1 {
 
 .milestone-label {
     position: absolute;
-    top: 7px;
+    top: 9px;
     left: 7px;
+
     background: #fff1d6;
     color: #a85c00;
     border: 1px solid #f5b94c;
-    border-radius: 5px;
-    padding: 5px 7px;
+    border-radius: 6px;
+
+    padding: 5px 8px;
     font-size: 10px;
     font-weight: bold;
     white-space: nowrap;
 }
 
-/* FIX: Căn nhãn bên trái đúng theo vạch ngày */
+/* Nhãn ở cuối biểu đồ nằm bên trái vạch */
+
 .milestone-label.left {
-    left: 0;
-    right: auto;
+    left: -7px;
     transform: translateX(-100%);
 }
 
@@ -229,9 +241,16 @@ h1 {
 }
 
 @media(max-width: 600px) {
-    body { padding: 12px; }
-    h1 { font-size: 20px; }
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 20px;
+    }
 }
+
+/* IN / XUẤT PDF */
 
 @page {
     size: A3 landscape;
@@ -246,7 +265,9 @@ h1 {
         print-color-adjust: exact;
     }
 
-    .container { max-width: none; }
+    .container {
+        max-width: none;
+    }
 
     .chart-wrapper {
         overflow: visible;
@@ -279,6 +300,7 @@ h1 {
 </div>
 
 <div class="legend">
+
     <div class="legend-item">
         <span class="dot blue"></span>
         Thời gian thực hiện công việc
@@ -286,169 +308,210 @@ h1 {
 
     <div class="legend-item">
         <span class="dot orange"></span>
-        Gửi thầy nhận xét / Mốc quan trọng
+        Nộp bài / Xin chữ ký / Mốc quan trọng
     </div>
 
-    <div class="legend-item">
-        <span class="dot green"></span>
-        Công việc hoàn tất
-    </div>
 </div>
 
 <div class="chart-wrapper">
+
     <div class="chart" id="chart">
 
         <div class="header">
-            <div class="header-label">CÔNG VIỆC / NGÀY</div>
+
+            <div class="header-label">
+                CÔNG VIỆC / NGÀY
+            </div>
+
             <div class="date-track" id="dateTrack"></div>
+
         </div>
 
         <div id="taskList"></div>
 
     </div>
+
 </div>
 
 <div class="footer">
-    <b>Ghi chú:</b> Thanh màu xanh thể hiện thời gian thực hiện công việc
-    và tổng số ngày. Mốc màu cam thể hiện ngày gửi thầy nhận xét
-    hoặc các mốc quan trọng của báo cáo.
+
+    <b>Ghi chú:</b>
+    Thanh màu xanh thể hiện thời gian thực hiện công việc.
+    Mốc màu cam thể hiện ngày nộp bài, xin chữ ký hoặc các mốc quan trọng.
+
     <br>
-    Số ngày được tính bao gồm cả ngày bắt đầu và ngày kết thúc.
+
+    Số ngày thực hiện được tính bao gồm cả ngày bắt đầu và ngày kết thúc.
+    Các mốc nộp bài và xin chữ ký được tính 1 ngày.
+
 </div>
 
 </div>
 
 <script>
 
+// ========================================
 // 1. THỜI GIAN DỰ ÁN
+// ========================================
 
 const startDate = new Date(Date.UTC(2026, 11, 29));
 const endDate = new Date(Date.UTC(2027, 1, 18));
 
 const DAY = 86400000;
-const totalDays = Math.round((endDate - startDate) / DAY) + 1;
 
+const totalDays =
+    Math.round((endDate - startDate) / DAY) + 1;
+
+
+// ========================================
 // 2. DANH SÁCH CÔNG VIỆC
+// ========================================
+
+// type: "work" = màu xanh
+// type: "milestone" = màu cam
 
 const tasks = [
 
     {
-        name: "Viết Đề cương",
-        start: "2026-12-29",
-        end: "2027-01-03",
-        milestones: [
-            {
-                date: "2027-01-03",
-                text: "Gửi đề cương"
-            }
-        ]
+        name: "Viết Chương 1",
+        start: "2027-01-04",
+        end: "2027-01-08",
+        type: "work"
     },
 
     {
-        name: "Viết Chương 1",
-        start: "2027-01-04",
-        end: "2027-01-10",
-        milestones: [
-            {
-                date: "2027-01-10",
-                text: "Gửi Chương 1"
-            }
-        ]
+        name: "Nộp Chương 1",
+        date: "2027-01-08",
+        type: "milestone"
     },
 
     {
         name: "Chỉnh sửa Chương 1",
-        start: "2027-01-12",
-        end: "2027-01-15"
+        start: "2027-01-10",
+        end: "2027-01-12",
+        type: "work"
     },
 
     {
         name: "Viết Chương 2",
-        start: "2027-01-12",
-        end: "2027-01-20",
-        milestones: [
-            {
-                date: "2027-01-20",
-                text: "Gửi Chương 2 + Chương 1 đã sửa"
-            }
-        ]
+        start: "2027-01-09",
+        end: "2027-01-16",
+        type: "work"
+    },
+
+    {
+        name: "Nộp Chương 2 + Chương 1 đã sửa",
+        date: "2027-01-16",
+        type: "milestone"
     },
 
     {
         name: "Chỉnh sửa Chương 2",
-        start: "2027-01-22",
-        end: "2027-01-27"
+        start: "2027-01-18",
+        end: "2027-01-22",
+        type: "work"
     },
 
     {
-        name: "Chỉnh sửa Chương 3 và hoàn thiện báo cáo",
-        start: "2027-01-28",
+        name: "Viết Chương 3",
+        start: "2027-01-23",
+        end: "2027-01-27",
+        type: "work"
+    },
+
+    {
+        name: "Nộp Chương 3 + Chương 2 đã sửa",
+        date: "2027-01-27",
+        type: "milestone"
+    },
+
+    {
+        name: "Chỉnh sửa Chương 3 và toàn bộ báo cáo",
+        start: "2027-01-27",
         end: "2027-02-12",
-        milestones: [
-            {
-                date: "2027-01-28",
-                text: "Gửi Chương 3 + Chương 2 đã sửa"
-            },
-            {
-                date: "2027-02-12",
-                text: "Gửi Chương 3 đã sửa + Toàn bộ bài báo cáo"
-            }
-        ]
+        type: "work"
     },
 
     {
-        name: "Xin thầy ký nhật ký kiến tập",
-        milestones: [
-            {
-                date: "2027-02-15",
-                text: "Xin thầy ký nhật ký"
-            }
-        ]
+        name: "Nộp Chương 3 đã chỉnh sửa và toàn bộ báo cáo",
+        date: "2027-02-12",
+        type: "milestone"
+    },
+
+    {
+        name: "Xin chữ ký nhật ký kiến tập",
+        date: "2027-02-15",
+        type: "milestone"
+    },
+
+    {
+        name: "Định dạng, rà soát, in báo cáo",
+        start: "2027-02-16",
+        end: "2027-02-17",
+        type: "work"
     },
 
     {
         name: "Nộp báo cáo cho Khoa",
-        milestones: [
-            {
-                date: "2027-02-18",
-                text: "Nộp Khoa"
-            }
-        ]
+        date: "2027-02-18",
+        type: "milestone"
     }
 
 ];
 
+
+// ========================================
 // 3. HÀM XỬ LÝ NGÀY
+// ========================================
 
 function parseDate(value) {
+
     const [y, m, d] = value.split("-").map(Number);
+
     return new Date(Date.UTC(y, m - 1, d));
+
 }
 
 function dayOffset(value) {
-    return Math.round((parseDate(value) - startDate) / DAY);
+
+    return Math.round(
+        (parseDate(value) - startDate) / DAY
+    );
+
 }
 
 function formatDate(value) {
+
     const d = parseDate(value);
 
-    return String(d.getUTCDate()).padStart(2, "0") +
+    return (
+        String(d.getUTCDate()).padStart(2, "0") +
         "/" +
-        String(d.getUTCMonth() + 1).padStart(2, "0");
+        String(d.getUTCMonth() + 1).padStart(2, "0")
+    );
+
 }
 
 function formatFullDate(value) {
+
     const d = parseDate(value);
+
     return formatDate(value) + "/" + d.getUTCFullYear();
+
 }
 
+
+// ========================================
 // 4. TẠO TRỤC THỜI GIAN
+// ========================================
 
 const dateTrack = document.getElementById("dateTrack");
 
 for (let i = 0; i < totalDays; i++) {
 
-    const date = new Date(startDate.getTime() + i * DAY);
+    const date = new Date(
+        startDate.getTime() + i * DAY
+    );
 
     const cell = document.createElement("div");
 
@@ -459,46 +522,69 @@ for (let i = 0; i < totalDays; i++) {
     }
 
     const day = String(date.getUTCDate()).padStart(2, "0");
-    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+
+    const month = String(
+        date.getUTCMonth() + 1
+    ).padStart(2, "0");
 
     cell.innerHTML = `
         <span>${day}/${month}</span>
-        <small>${date.getUTCDate() === 1 ? "Tháng mới" : ""}</small>
+        <small>
+            ${date.getUTCDate() === 1 ? "Tháng mới" : ""}
+        </small>
     `;
 
     dateTrack.appendChild(cell);
+
 }
 
+
+// ========================================
 // 5. TẠO CÁC DÒNG CÔNG VIỆC
+// ========================================
 
 const taskList = document.getElementById("taskList");
 
 tasks.forEach(task => {
 
     const row = document.createElement("div");
+
     row.className = "task-row";
+
 
     // TÊN CÔNG VIỆC
 
     const name = document.createElement("div");
+
     name.className = "task-name";
 
     const title = document.createElement("span");
+
     title.textContent = task.name;
 
     name.appendChild(title);
 
-    // THANH THỜI GIAN
+
+    // VÙNG HIỂN THỊ THỜI GIAN
 
     const track = document.createElement("div");
+
     track.className = "track";
 
-    if (task.start && task.end) {
+
+    // ------------------------------------
+    // A. CÔNG VIỆC MÀU XANH
+    // ------------------------------------
+
+    if (task.type === "work") {
 
         const offset = dayOffset(task.start);
-        const duration = dayOffset(task.end) - offset + 1;
+
+        const duration =
+            dayOffset(task.end) - offset + 1;
 
         const bar = document.createElement("div");
+
         bar.className = "bar";
 
         bar.style.left =
@@ -514,54 +600,75 @@ tasks.forEach(task => {
             `${task.name}\n` +
             `Bắt đầu: ${formatFullDate(task.start)}\n` +
             `Kết thúc: ${formatFullDate(task.end)}\n` +
-            `Thời lượng: ${duration} ngày`;
+            `Thời gian thực hiện: ${duration} ngày`;
 
         track.appendChild(bar);
 
+
         const detail = document.createElement("small");
-        detail.textContent = `${duration} ngày`;
+
+        detail.textContent = `${duration} ngày thực hiện`;
 
         name.appendChild(detail);
+
     }
 
-    // MỐC GỬI THẦY MÀU CAM
 
-    if (task.milestones) {
+    // ------------------------------------
+    // B. MỐC QUAN TRỌNG MÀU CAM
+    // ------------------------------------
 
-        task.milestones.forEach(milestone => {
+    if (task.type === "milestone") {
 
-            const offset = dayOffset(milestone.date);
+        const offset = dayOffset(task.date);
 
-            const marker = document.createElement("div");
-            marker.className = "milestone";
+        const marker = document.createElement("div");
 
-            // Tâm vạch trùng với tâm cột ngày
+        marker.className = "milestone";
 
-            marker.style.left =
-                `calc(${offset} * var(--day-width) + 21.5px)`;
+        // Tâm vạch cam trùng tâm cột ngày
 
-            const label = document.createElement("div");
-            label.className = "milestone-label";
+        marker.style.left =
+            `calc(${offset} * var(--day-width) + 21.5px)`;
 
-            label.textContent =
-                `${formatDate(milestone.date)} – ${milestone.text}`;
 
-            label.title =
-                `${formatFullDate(milestone.date)} – ${milestone.text}`;
+        const label = document.createElement("div");
 
-            // Các mốc cuối biểu đồ: nhãn nằm bên trái vạch
+        label.className = "milestone-label";
 
-            if (offset >= totalDays - 7) {
-                label.classList.add("left");
-            }
+        label.textContent =
+            `${formatDate(task.date)} – ${task.name}`;
 
-            marker.appendChild(label);
-            track.appendChild(marker);
+        label.title =
+            `${formatFullDate(task.date)} – ${task.name}`;
 
-        });
+
+        // Ngày cuối biểu đồ: nhãn nằm bên trái vạch
+
+        if (offset >= totalDays - 7) {
+
+            label.classList.add("left");
+
+        }
+
+        marker.appendChild(label);
+
+        track.appendChild(marker);
+
+
+        const detail = document.createElement("small");
+
+        detail.textContent = "1 ngày thực hiện";
+
+        name.appendChild(detail);
+
     }
+
+
+    // GHÉP DÒNG
 
     row.appendChild(name);
+
     row.appendChild(track);
 
     taskList.appendChild(row);
